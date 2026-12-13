@@ -1,0 +1,28 @@
+{
+  "base": {
+    "model": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+    "revision": "ef287ce8b4b5f858eaf679e9d6402265beb8624f",
+    "files": {
+      "chat_template.jinja": "cd8b19160e8547fc2530c40d191959144bd5c47a5f399628b413366f271416b1",
+      "config.json": "c89d1a0b4f237d2892ce911d1fe03e9e5a4834579f7149ebc715a4c3fa564214",
+      "generation_config.json": "e0923390059f84a9180b00e5501778acc45ea9856cd7f2fd68208b360927c677",
+      "model-00001-of-00002.safetensors": "b3821ebc30884f66e3d26d339e161641f34b91ed916627011e7b08e5f1edd884",
+      "model-00002-of-00002.safetensors": "718d087fa591fd4356b7241f293c24219399d86f092d46cf36f765051498033a",
+      "model.safetensors.index.json": "7829dcf0040e34f1172b401563fcbb27cc3c5a0244ef01e6af18b7a64d63a81e",
+      "params.json": "d15587c57574d2a92c66ff2552c6db5173d4c440ad47f7454dc51bad0ecaeb59",
+      "processor_config.json": "ece2373c2ae391bce18785a1810543bc6173a1f28b6767cffab2c35dbea5f002",
+      "special_tokens_map.json": "0a5c981e8c5c6f8886ee007a6d4543a0be6b221cb9ca32a8709384a4c6fc8cbb",
+      "tekken.json": "600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843",
+      "tokenizer.json": "d5f6046775b112f0e2d456ee9dba450684ab964fe5c4e231599bdc6773028135",
+      "tokenizer_config.json": "9ea1ba673223b06cbb2ad13af6c01b44aa45f2a17da7c7da7829048f325b41cc"
+    }
+  },
+  "adapter": {
+    "model": "based-fox/read-the-room-halo",
+    "revision": "6e7980bc8d4144080e994ea11ba6f0458396071c",
+    "files": {
+      "adapter_model.safetensors": "a948cb889b4691ff052a8d2348c7af6c738631c391efec5e5a3b112eba1986ce",
+      "adapter_config.json": "ce2a468f5849d358d2820650a9c20f295286866de1fd2fe5713764e1d01bc06b"
+    }
+  }
+}

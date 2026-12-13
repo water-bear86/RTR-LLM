@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77,<83"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rtr-llm"
+version = "0.1.0"
+description = "Read the Room, a local GPU runner for a Discord moderation language model"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+    "torch==2.11.0",
+    "torchvision==0.26.0",
+    "transformers==5.26.0",
+    "peft==0.22.0",
+    "accelerate==1.11.0",
+    "huggingface-hub==2.5.0",
+    "pillow==13.0.0",
+]
+
+[project.scripts]
+rtr-llm = "rtr_llm.__main__:main"
+
+[tool.setuptools]
+packages = ["rtr_llm"]
+
+[tool.setuptools.package-data]
+rtr_llm = ["weights.json"]
