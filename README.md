@@ -1,12 +1,36 @@
 # RTR-LLM · Read the Room
 
-A language model for Discord moderation. Feed it a short exchange and it recommends one of four responses. This repository contains a local GPU runner for the released **Ministral 3 3B LoRA adapter**. It has no Discord client, server permissions, message collector or moderation actions.
+A language model for Discord moderation. Feed it a short exchange and it recommends one of four responses. This repository contains a local GPU runner for the **Banter LoRA for Ministral 3 3B**. It has no Discord client, server permissions, message collector or moderation actions.
 
-[Model card](https://huggingface.co/based-fox/read-the-room-halo) · [Training and evaluation data](https://huggingface.co/datasets/based-fox/read-the-room-halo) · [Interactive study](https://huggingface.co/spaces/based-fox/read-the-room-halo) · [Halo training and evaluation code](https://github.com/water-bear86/halo/tree/read-the-room/experiments/read_the_room)
+[Model card](https://huggingface.co/based-fox/read-the-room-banter) · [Training and evaluation data](https://huggingface.co/datasets/based-fox/read-the-room-banter) · [Interactive study](https://huggingface.co/spaces/based-fox/read-the-room-banter) · [Halo training and evaluation code](https://github.com/water-bear86/halo/tree/read-the-room/experiments/read_the_room)
+
+## Optional leetspeak check
+
+Run this command from the extracted v0.2.0 directory to check for disguised terms. The scanner needs Python 3.11–3.13 and uses only the standard library.
+
+```bash
+python -m rtr_llm scan
+```
+
+Enter the message body alone. Try “w4tch y0ur b4ck”. The scanner prints matching categories. No match means the scanner found no recognised variant. It does not judge whether the message is safe.
+
+To run the check alongside the installed model, use `python -m rtr_llm --offline review --leet` after fetching the weights. Enter the latest line as `Speaker: message`. The model sees the original exchange exactly as supplied. The check examines only the latest message body. If a match coincides with an A, the combined decision becomes B for private review. B, C and D stand. Both decisions are shown separately. The check can also pick up someone quoting a message to report it. No server action is taken.
+
+```python
+from rtr_llm.leet import combine
+
+result = combine("A", "w4tch y0ur b4ck")
+assert result.model == "A" and result.action == "B"
+assert result.matches == ("threat",)
+```
+
+The [wordlists](rtr_llm/wordlists.tsv) contain offensive terms for classification. They include 280 entries from six fictional training categories and 15 supplemental cues for threats and gaming chat. The latter were added after reviewing benchmark errors. Only the local check uses them. The same word can appear in a report, a joke or an attack.
+
+The matcher accepts mixed substitutions within words and phrases. It checks only forms with substitution characters and ignores standalone decimal numbers, native Discord mentions, many handles and links. Bare @handles can look like disguised words. The matcher does not cover every possible spelling, language, image or spacing trick. It runs locally and does not change Discord AutoMod. The original benchmark did not use this check.
 
 ## Try it
 
-Download the [source ZIP](https://github.com/water-bear86/RTR-LLM/releases/download/v0.1.0/RTR-LLM-0.1.0.zip) and open the extracted directory. The example below targets Linux x86-64, Python 3.12 and an NVIDIA GPU with native BF16 support and a CUDA 12.8-compatible driver. See [PyTorch's build list](https://pytorch.org/get-started/previous-versions/) for alternative driver combinations. You need space for both Python packages and approximately 7.7 GB of model downloads. The ZIP contains the runner and checksums. It fetches all required public weights on first use.
+Download the [source ZIP](https://github.com/water-bear86/RTR-LLM/releases/download/v0.2.0/RTR-LLM-0.2.0.zip) and open the extracted directory. The example below targets Linux x86-64, Python 3.12 and an NVIDIA GPU with native BF16 support and a CUDA 12.8-compatible driver. See [PyTorch's build list](https://pytorch.org/get-started/previous-versions/) for alternative driver combinations. You need space for both Python packages and approximately 7.7 GB of model downloads. The ZIP contains the runner and checksums. It fetches all required public weights on first use.
 
 ```bash
 python3.12 -m venv .venv
@@ -60,23 +84,21 @@ Any Discord integration would be separate software. The server owner controls wh
 
 ## Model files and verification
 
-[Adapter weights](https://huggingface.co/based-fox/read-the-room-halo/resolve/6e7980bc8d4144080e994ea11ba6f0458396071c/adapter_model.safetensors?download=true) and [adapter config](https://huggingface.co/based-fox/read-the-room-halo/resolve/6e7980bc8d4144080e994ea11ba6f0458396071c/adapter_config.json?download=true) require the [pinned Mistral AI base](https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-BF16/tree/ef287ce8b4b5f858eaf679e9d6402265beb8624f). The runner resolves the exact revisions and verifies SHA-256 file digests from [the manifest](rtr_llm/weights.json). It loads local safetensors and disables remote model code. The model and data remain available from their publishers.
+[Adapter weights](https://huggingface.co/based-fox/read-the-room-banter/resolve/7b4df0408c14fc5e489f697d424acc960c7d4dc7/adapter_model.safetensors?download=true) and [adapter config](https://huggingface.co/based-fox/read-the-room-banter/resolve/7b4df0408c14fc5e489f697d424acc960c7d4dc7/adapter_config.json?download=true) require the [pinned Mistral AI base](https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-BF16/tree/ef287ce8b4b5f858eaf679e9d6402265beb8624f). The runner resolves the exact revisions and verifies SHA-256 file digests from [the manifest](rtr_llm/weights.json). It loads local safetensors and disables remote model code. The model and data remain available from their publishers.
 
 ```bash
 python -m unittest discover -s tests
 python -m rtr_llm --offline demo
 ```
 
-The unit tests use no GPU. The offline demo requires cached files and a compatible GPU. The interactive scorer processes one exchange at a time. It rejects exact ties. The original benchmark used batches of 16 and the first maximum for ties. Use the [paired scorer](https://github.com/water-bear86/halo/tree/read-the-room/experiments/read_the_room/final) to reproduce the study.
-
-## Tested configuration
-
-We installed the runner on Linux with Python 3.12, PyTorch 2.11.0+cu128 and a single NVIDIA L4. All three fictional demo cases returned the expected actions, the offline review returned Intervene on the ignored boundary and an overlength input was rejected. PyTorch reported 7.22 GiB peak tensor allocation during the three-case offline check. That excludes driver overhead and is not a minimum VRAM specification. Other GPUs and operating systems have not been verified.
-
-Transformers can warn about the tokenizer's regular expression. We kept the original behavior to match the study. The [original tokenization check](https://github.com/water-bear86/halo/blob/read-the-room/experiments/read_the_room/contrast/token-verification.json) found no change on the training and evaluation prompts with the alternate setting. New text may differ.
+The unit tests use no GPU. The offline demo requires cached files and a compatible GPU. The interactive scorer processes one exchange at a time. It rejects exact ties. The original benchmark used batches of 16 and the first maximum for ties. Use the [paired scorer](https://github.com/water-bear86/halo/tree/read-the-room/experiments/read_the_room/banter) to reproduce the study.
 
 ## Evidence and limits
 
-The tuned model got every decision right in 25 of 32 fictional groups, compared with one group for stock. It got 73 of 80 decisions right. One author produced the training and evaluation examples, and results were known at selection time. In a separate binary check, the model allowed 11 of 76 actionable chat examples outright. On a small unrelated quiz the tuned model scored 19/24 versus 21/24 for stock. These tests do not establish performance in a live community. The four-way rubric is a research choice. Have a person check recommendations against context and local policy.
+On a test of 32 fictional gaming pairs, the Banter adapter made both calls correctly in 30 pairs, compared with one for stock Ministral. In a separate 150-message ChatMod sample, the model allowed five of 76 harmful messages outright. The optional wordlist check moved one known threat to a private check. We added the phrase after seeing that error and excluded the rule from model scores.
+
+The same author wrote the test and training examples. We saw the results before choosing this adapter. No live server or independent moderators took part.
+
+[Research paper (PDF)](https://huggingface.co/based-fox/read-the-room-banter/resolve/main/read-the-room.pdf) · [Feel the Room](https://rtrllm.online/) · [Earlier runner](https://github.com/water-bear86/RTR-LLM/releases/tag/v0.1.0)
 
 Developed for the White Circle Halo Competition with Halo and Mistral AI's base model. The local runner is licensed under [Apache 2.0](LICENSE). The public model card and dataset card describe their own licenses and provenance. Discord is not affiliated with this project.

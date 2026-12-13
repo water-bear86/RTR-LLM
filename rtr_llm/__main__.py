@@ -12,6 +12,12 @@ def run(args):
         download(args.offline)
         print("Model files verified.")
         return
+    if args.command == "scan":
+        from .leet import families
+
+        hits = families(input("Message without speaker label > "))
+        print("Disguised terms:", ", ".join(hits) or "none")
+        return
     model = Moderator(args.offline)
     if args.command == "demo":
         for history, expected in DEMO:
@@ -22,7 +28,18 @@ def run(args):
     elif args.command == "review":
         history = input("Earlier context (optional) > ")
         latest = input("Latest message > ")
-        print("Recommendation:", ACTIONS[model.score(history, latest)])
+        decision = model.score(history, latest)
+        if args.leet:
+            from .leet import combine
+
+            # The CLI accepts a single "Name: message" line. Pass content only
+            # to the matcher so the speaker's name cannot trigger a check.
+            _, sep, content = latest.partition(": ")
+            result = combine(decision, content if sep else latest)
+            print("Model:", ACTIONS[decision])
+            print("Disguised terms:", ", ".join(result.matches) or "none")
+            decision = result.action
+        print("Recommendation:", ACTIONS[decision])
 
 
 def main():
@@ -33,7 +50,13 @@ def main():
     cmd = parser.add_subparsers(dest="command", required=True)
     cmd.add_parser("fetch", help="Download and verify the weights without using a GPU")
     cmd.add_parser("demo", help="Run three fictional examples")
-    cmd.add_parser("review", help="Review one exchange entered locally")
+    cmd.add_parser("scan", help="Check for disguised terms locally without a GPU")
+    review = cmd.add_parser("review", help="Review one exchange entered locally")
+    review.add_argument(
+        "--leet",
+        action="store_true",
+        help="Check disguised terms in the latest message",
+    )
     try:
         run(parser.parse_args())
     except KeyboardInterrupt:

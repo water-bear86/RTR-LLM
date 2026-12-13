@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rtr-llm"
-version = "0.1.0"
+version = "0.2.0"
 description = "Read the Room, a local GPU runner for a Discord moderation language model"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -27,4 +27,4 @@ rtr-llm = "rtr_llm.__main__:main"
 packages = ["rtr_llm"]
 
 [tool.setuptools.package-data]
-rtr_llm = ["weights.json"]
+rtr_llm = ["weights.json", "wordlists.tsv"]

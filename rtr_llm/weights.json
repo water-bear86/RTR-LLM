@@ -18,10 +18,10 @@
     }
   },
   "adapter": {
-    "model": "based-fox/read-the-room-halo",
-    "revision": "6e7980bc8d4144080e994ea11ba6f0458396071c",
+    "model": "based-fox/read-the-room-banter",
+    "revision": "7b4df0408c14fc5e489f697d424acc960c7d4dc7",
     "files": {
-      "adapter_model.safetensors": "a948cb889b4691ff052a8d2348c7af6c738631c391efec5e5a3b112eba1986ce",
+      "adapter_model.safetensors": "4e3fbd1521cdabb813ed5b36f72176a264075b7ef75549f85a43da65cfa9065e",
       "adapter_config.json": "ce2a468f5849d358d2820650a9c20f295286866de1fd2fe5713764e1d01bc06b"
     }
   }
